@@ -9,11 +9,17 @@ export type CapturedNotification = {
   title: string;
   text: string;
   postTime: number;
+  /** Notificación generada por el botón "Probar alerta". */
+  test?: boolean;
 };
 
 type NativeModule = {
   hasPermission(): boolean;
   openPermissionSettings(): void;
+  openAppDetails(): void;
+  isIgnoringBatteryOptimizations(): boolean;
+  requestIgnoreBatteryOptimizations(): void;
+  postTestNotification(amount: number): boolean;
   configure(enabled: boolean, speak: boolean, watched: Record<string, string>): void;
   drainPending(): string;
   getCandidateApps(): string[];
@@ -33,6 +39,24 @@ export function hasPermission(): boolean {
 
 export function openPermissionSettings(): void {
   native?.openPermissionSettings();
+}
+
+/** Android 13+ con APK instalado fuera de Play Store: aquí se toca ⋮ > "Permitir ajustes restringidos". */
+export function openAppDetails(): void {
+  native?.openAppDetails();
+}
+
+export function isIgnoringBatteryOptimizations(): boolean {
+  return native?.isIgnoringBatteryOptimizations() ?? true;
+}
+
+export function requestIgnoreBatteryOptimizations(): void {
+  native?.requestIgnoreBatteryOptimizations();
+}
+
+/** Publica una notificación con formato de Yape que recorre todo el camino de un pago real. */
+export function postTestNotification(amount: number): boolean {
+  return native?.postTestNotification(amount) ?? false;
 }
 
 export function configure(enabled: boolean, speak: boolean, watched: Record<string, string>): void {

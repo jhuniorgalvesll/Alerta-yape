@@ -167,10 +167,11 @@ export async function savePayment(businessId: string, n: CapturedNotification): 
       receivedAt: Timestamp.fromMillis(n.postTime),
       createdAt: serverTimestamp(),
       expectedId: null,
+      test: n.test === true,
     });
     return true;
   });
-  if (created) await matchExpected(businessId, id, parsed.amount).catch(() => {});
+  if (created && !n.test) await matchExpected(businessId, id, parsed.amount).catch(() => {});
   return created;
 }
 

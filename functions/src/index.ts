@@ -37,7 +37,7 @@ export const onPaymentCreated = onDocumentCreated('businesses/{bid}/payments/{pi
   const tokens = users.docs.flatMap((d) => (d.data().pushTokens as string[] | undefined) ?? []);
   await sendPush(
     tokens,
-    `${p.wallet} recibido: ${soles(p.amount)}`,
+    `${p.test ? '[Prueba] ' : ''}${p.wallet} recibido: ${soles(p.amount)}`,
     p.payer ? `De ${p.payer}` : 'Nuevo pago recibido',
     { paymentId: event.params.pid },
   );

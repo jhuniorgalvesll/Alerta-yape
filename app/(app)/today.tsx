@@ -10,10 +10,12 @@ import { useTodayPayments } from '../../src/useTodayPayments';
 export default function Today() {
   const { business, profile, isOwner, prefs, setPrefs } = useSession();
   const payments = useTodayPayments();
-  const total = (payments ?? []).reduce((s, p) => s + p.amount, 0);
+  const real = (payments ?? []).filter((p) => !p.test);
+  const total = real.reduce((s, p) => s + p.amount, 0);
   const canSeeTotals = isOwner || business?.cashierCanSeeTotals !== false;
   const hidden = prefs.hideBalance;
   const listenerMissing = isOwner && Listener.isSupported && !Listener.hasPermission();
+  const batteryRestricted = isOwner && Listener.isSupported && !listenerMissing && !Listener.isIgnoringBatteryOptimizations();
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -24,6 +26,14 @@ export default function Today() {
           <Card style={{ backgroundColor: '#FFF4E5', marginTop: 10 }}>
             <Text style={[styles.text, { fontWeight: '700' }]}>⚠️ Falta un permiso</Text>
             <Text style={styles.muted}>Toca aquí y activa “AlertaPago” en Acceso a notificaciones para detectar tus pagos.</Text>
+          </Card>
+        </Pressable>
+      )}
+      {batteryRestricted && (
+        <Pressable onPress={() => Listener.requestIgnoreBatteryOptimizations()}>
+          <Card style={{ backgroundColor: '#FFF4E5', marginTop: 10 }}>
+            <Text style={[styles.text, { fontWeight: '700' }]}>🔋 Evita perder alertas</Text>
+            <Text style={styles.muted}>Toca aquí y elige “Permitir” para que Android no detenga AlertaPago en segundo plano.</Text>
           </Card>
         </Pressable>
       )}
@@ -47,7 +57,7 @@ export default function Today() {
           <Text style={{ color: '#fff', fontSize: 34, fontWeight: '800', marginTop: 6 }}>
             {hidden ? 'S/ ••••' : formatSoles(total)}
           </Text>
-          <Text style={{ color: '#E9DDFF', marginTop: 4 }}>{payments?.length ?? 0} pagos</Text>
+          <Text style={{ color: '#E9DDFF', marginTop: 4 }}>{real.length} pagos</Text>
         </Card>
       )}
 

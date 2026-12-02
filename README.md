@@ -30,7 +30,7 @@ en los celulares de tus cajeros, para que ya no te engañen con capturas falsas.
 
 | Función | Dónde |
 |---|---|
-| Detecta Yape, Plin (Interbank, BBVA, Scotiabank) y cualquier otra app con montos "S/" | `modules/payment-listener`, `src/wallets.ts`, Ajustes > Apps detectadas |
+| Detecta Yape, Plin (Interbank, BBVA, Scotiabank, Caja Arequipa), Lemon y cualquier otra app con montos "S/" | `modules/payment-listener`, `src/wallets.ts`, Ajustes > Apps detectadas |
 | Anuncio por voz con monto, billetera y cliente | nativo (dueño) + `src/useAnnouncer.ts` (cajeros) |
 | Varios cajeros, código de invitación | Ajustes |
 | **Pagos esperados**: el cajero anota el cobro y se marca ✓ cuando llega el pago del mismo monto | pestaña *Por cobrar* |
@@ -42,6 +42,10 @@ en los celulares de tus cajeros, para que ya no te engañen con capturas falsas.
 | El dueño decide si los cajeros ven el total y cuántos días de historial | Ajustes |
 | Alerta al dueño si un cajero entra desde otro celular | Ajustes + push |
 | Funciona en segundo plano | servicio nativo + Headless JS (`src/headlessTask.ts`) |
+| Varios pagos agrupados en una notificación se separan uno por uno | servicio nativo |
+| Recupera pagos de los últimos 30 min si Android reinició el servicio, y se reconecta solo | servicio nativo |
+| **Probar alerta**: simula un Yape que recorre todo el camino (permiso → voz → Firebase → cajeros) | Ajustes |
+| Avisos para quitar la restricción de batería y "Permitir ajustes restringidos" (Android 13+) | *Hoy* / Ajustes |
 
 ## Puesta en marcha
 
@@ -82,10 +86,15 @@ eas build --profile production --platform all    # para Play Store y App Store
 ```
 
 ### 4. Primer uso
-1. En el Android del dueño: **Soy dueño: crear mi negocio** → acepta el permiso de notificaciones →
-   desactiva el ahorro de batería para AlertaPago.
+1. En el Android del dueño: **Soy dueño: crear mi negocio** → **Ajustes > Dar permiso** (acceso a notificaciones)
+   → **Quitar restricción** de batería.
+   - Si instalaste el APK fuera de Play Store y en Android 13+ el permiso sale bloqueado: *Abrir info de la app* →
+     ⋮ → **Permitir ajustes restringidos**, y vuelve a dar el permiso.
+   - En Xiaomi/Huawei/Oppo/Samsung activa también el **inicio automático**.
 2. En Ajustes copia el **código para cajeros**.
 3. En cada celular de cajero: **Soy cajero: unirme con un código**.
+4. En el celular del dueño toca **Ajustes > 🔔 Probar alerta**: debe sonar ahí y en los cajeros.
+5. Haz un Yape/Plin real de S/ 1 para confirmar que tu banco se detecta.
 
 ## Estructura
 

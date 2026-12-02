@@ -6,13 +6,14 @@ import { logout, markAlertRead, updateBusiness, watchAlerts, watchCashiers } fro
 import { useSession } from '../../src/session';
 import type { Profile } from '../../src/types';
 import { Button, Card, colors, Row, styles } from '../../src/ui';
-import { WALLETS } from '../../src/wallets';
+import { WALLETS, walletLabel } from '../../src/wallets';
 
 export default function Settings() {
   const { profile, business, isOwner, prefs, setPrefs } = useSession();
   const [cashiers, setCashiers] = useState<Profile[]>([]);
   const [alerts, setAlerts] = useState<{ id: string; name: string }[]>([]);
   const [hasPermission, setHasPermission] = useState(Listener.hasPermission());
+  const [batteryOk, setBatteryOk] = useState(Listener.isIgnoringBatteryOptimizations());
   const [candidates, setCandidates] = useState<string[]>([]);
 
   useEffect(() => {
@@ -25,6 +26,7 @@ export default function Settings() {
   useEffect(() => {
     const refresh = () => {
       setHasPermission(Listener.hasPermission());
+      setBatteryOk(Listener.isIgnoringBatteryOptimizations());
       setCandidates(Listener.getCandidateApps());
     };
     refresh();
@@ -106,9 +108,37 @@ export default function Settings() {
                   {hasPermission ? 'Activo' : 'Desactivado'}
                 </Text>
               </Row>
-              {!hasPermission && <Button title="Dar permiso" onPress={() => Listener.openPermissionSettings()} />}
+              {!hasPermission && (
+                <>
+                  <Button title="Dar permiso" onPress={() => Listener.openPermissionSettings()} />
+                  <Text style={[styles.muted, { marginTop: 8 }]}>
+                    ¿La opción aparece bloqueada (Android 13+ con APK)? Abre la info de la app, toca ⋮ arriba a la derecha y
+                    elige “Permitir ajustes restringidos”; luego vuelve a dar el permiso.
+                  </Text>
+                  <Button title="Abrir info de la app" variant="secondary" onPress={() => Listener.openAppDetails()} />
+                </>
+              )}
+              <Row style={{ justifyContent: 'space-between', marginTop: 10 }}>
+                <Text style={[styles.text, { flex: 1 }]}>Sin restricción de batería</Text>
+                <Text style={{ color: batteryOk ? colors.accent : colors.danger, fontWeight: '700' }}>{batteryOk ? 'Sí' : 'No'}</Text>
+              </Row>
+              {!batteryOk && <Button title="Quitar restricción" variant="secondary" onPress={() => Listener.requestIgnoreBatteryOptimizations()} />}
               <Text style={[styles.muted, { marginTop: 8 }]}>
-                Consejo: desactiva el “ahorro de batería” para AlertaPago y para tus apps de billetera, así Android no las detiene.
+                En Xiaomi, Huawei, Oppo y Samsung activa también el “Inicio automático” de AlertaPago y no la cierres desde
+                apps recientes. Deja activas las notificaciones de Yape y de tu banco.
+              </Text>
+              <Button
+                title="🔔 Probar alerta (S/ 1.50)"
+                disabled={!hasPermission}
+                onPress={() => {
+                  if (!Listener.postTestNotification(1.5)) {
+                    Alert.alert('Activa las notificaciones', 'Permite que AlertaPago muestre notificaciones para hacer la prueba.');
+                  }
+                }}
+                style={{ marginTop: 12 }}
+              />
+              <Text style={[styles.muted, { marginTop: 6 }]}>
+                Simula un Yape: debes escucharlo aquí y en los celulares de tus cajeros. Se marca como PRUEBA y no suma en tus totales.
               </Text>
             </>
           ) : (
@@ -117,7 +147,7 @@ export default function Settings() {
           <Text style={[styles.label, { marginTop: 14 }]}>Billeteras</Text>
           {WALLETS.map((w) => (
             <Row key={w.id} style={{ justifyContent: 'space-between', paddingVertical: 4 }}>
-              <Text style={styles.text}>{w.name} <Text style={styles.muted}>({w.packages[0]})</Text></Text>
+              <Text style={[styles.text, { flex: 1 }]}>{walletLabel(w)}</Text>
               <Switch value={business.enabledWallets?.includes(w.id)} onValueChange={(v) => toggleWallet(w.id, v)} trackColor={{ true: colors.primary }} />
             </Row>
           ))}

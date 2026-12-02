@@ -33,8 +33,9 @@ export default function History() {
     return watchPayments(profile.businessId, from, setPayments, to);
   }, [profile?.businessId, range]);
 
-  const wallets = useMemo(() => [...new Set(payments.map((p) => p.wallet))], [payments]);
-  const shown = wallet ? payments.filter((p) => p.wallet === wallet) : payments;
+  const wallets = useMemo(() => [...new Set(payments.filter((p) => !p.test).map((p) => p.wallet))], [payments]);
+  const real = useMemo(() => payments.filter((p) => !p.test), [payments]);
+  const shown = wallet ? real.filter((p) => p.wallet === wallet) : real;
   const total = shown.reduce((s, p) => s + p.amount, 0);
   const canSeeTotals = isOwner || business?.cashierCanSeeTotals !== false;
   const hidden = prefs.hideBalance && canSeeTotals;

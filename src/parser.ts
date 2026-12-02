@@ -8,14 +8,14 @@ export type ParsedPayment = {
   securityCode: string | null;
 };
 
-const AMOUNT = /S\/\.?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)/i;
+const AMOUNT = /(?:S\/\.?|PEN)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)/i;
 // Notificaciones de pagos que TÚ hiciste o publicidad: no son ingresos.
-const OUTGOING = /\b(yapeaste|enviaste|pagaste|transferiste|realizaste|recarga|promo|gana|sorteo|cashback)\b/i;
-const INCOMING = /\b(te envi[óo]|te yape[óo]|recibiste|te pag[óo]|te transfiri[óo]|abono|pago recibido|has recibido|te lleg[óo])\b/i;
+const OUTGOING = /\b(yapeaste|plineaste|enviaste|pagaste|transferiste|realizaste|recarga|promo|gana|sorteo|cashback)\b/i;
+const INCOMING = /\b(te envi[óo]|te yape(?:[óo]|aron)|recibiste|te pag[óo]|te transfiri[óo]|abono|pago recibido|has recibido|te lleg[óo]|te plin(?:earon|e[óo]))/i;
 
 const PAYER_PATTERNS: RegExp[] = [
   // "Juan Pérez te envió un pago por S/ 50"
-  /(?:^|[!.:]\s*)([A-Za-zÁÉÍÓÚÑáéíóúñ][A-Za-zÁÉÍÓÚÑáéíóúñ.' ]{1,60}?)\s+te\s+(?:envi[óo]|yape[óo]|pag[óo]|transfiri[óo])/,
+  /(?:^|[!.:]\s*)([A-Za-zÁÉÍÓÚÑáéíóúñ][A-Za-zÁÉÍÓÚÑáéíóúñ.' ]{1,60}?)\s+te\s+(?:envi[óo]|yape[óo]|pag[óo]|transfiri[óo]|pline[óo])/,
   // "Recibiste un Plin de S/ 20.00 de JUAN PEREZ"
   /S\/\.?\s*[\d.,]+\s+de\s+([A-Za-zÁÉÍÓÚÑáéíóúñ][A-Za-zÁÉÍÓÚÑáéíóúñ.' ]{1,60}?)(?:[.,]|\s+(?:a las|el|con|por)\b|$)/,
   // "JUAN PEREZ te ha enviado S/ 10"

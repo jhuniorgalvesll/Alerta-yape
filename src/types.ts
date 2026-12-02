@@ -37,6 +37,8 @@ export type Payment = {
   receivedAt: Timestamp;
   createdAt: Timestamp;
   expectedId?: string | null;
+  /** Generado con "Probar alerta": no suma en totales ni reportes. */
+  test?: boolean;
 };
 
 export type ExpectedPayment = {
