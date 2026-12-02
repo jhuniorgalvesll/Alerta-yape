@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text } from 'react-native';
+import { Pressable, ScrollView, Text } from 'react-native';
+import { showAlert } from '../../src/alert';
 import { watchPayments } from '../../src/data';
 import { exportExcel, exportPdf } from '../../src/export';
 import { formatSoles } from '../../src/parser';
@@ -41,7 +42,7 @@ export default function History() {
   const hidden = prefs.hideBalance && canSeeTotals;
   const label = `${RANGES.find((x) => x.id === range)!.label}`.replace(/\s/g, '');
 
-  const run = (fn: () => Promise<void>) => fn().catch((e) => Alert.alert('No se pudo exportar', String(e?.message ?? e)));
+  const run = (fn: () => Promise<void>) => fn().catch((e) => showAlert('No se pudo exportar', String(e?.message ?? e)));
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>

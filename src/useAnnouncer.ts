@@ -4,6 +4,7 @@ import * as Listener from '../modules/payment-listener';
 import { speechText } from './parser';
 import { useSession } from './session';
 import type { Payment } from './types';
+import { isAudioUnlocked } from './webAudio';
 
 /**
  * Lee en voz alta los pagos NUEVOS que llegan mientras la app está abierta.
@@ -23,7 +24,7 @@ export function useAnnouncer(payments: Payment[] | null) {
     }
     const fresh = payments.filter((p) => !seen.current!.has(p.id));
     fresh.forEach((p) => seen.current!.add(p.id));
-    if (!prefs.speakAloud || nativeSpeaks) return;
+    if (!prefs.speakAloud || nativeSpeaks || !isAudioUnlocked()) return;
     for (const p of fresh.reverse()) {
       Speech.speak(speechText(p.wallet, p.amount, p.payer), { language: 'es-PE', rate: 1.0 });
     }

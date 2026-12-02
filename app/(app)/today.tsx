@@ -1,4 +1,6 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { isAudioUnlocked, onAudioUnlockChange, unlockAudio } from '../../src/webAudio';
 import * as Listener from '../../modules/payment-listener';
 import { router } from 'expo-router';
 import { PaymentItem } from '../../src/PaymentItem';
@@ -10,6 +12,8 @@ import { useTodayPayments } from '../../src/useTodayPayments';
 export default function Today() {
   const { business, profile, isOwner, prefs, setPrefs } = useSession();
   const payments = useTodayPayments();
+  const [audioOn, setAudioOn] = useState(isAudioUnlocked());
+  useEffect(() => onAudioUnlockChange(() => setAudioOn(isAudioUnlocked())), []);
   const real = (payments ?? []).filter((p) => !p.test);
   const total = real.reduce((s, p) => s + p.amount, 0);
   const canSeeTotals = isOwner || business?.cashierCanSeeTotals !== false;
@@ -21,6 +25,19 @@ export default function Today() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.muted}>{business?.name} · {profile?.role === 'owner' ? 'Dueño' : 'Cajero'}</Text>
 
+      {!audioOn && prefs.speakAloud && (
+        <Pressable onPress={unlockAudio}>
+          <Card style={{ backgroundColor: colors.accent, marginTop: 10 }}>
+            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '800' }}>🔊 Toca aquí para activar el sonido</Text>
+            <Text style={{ color: '#E6FFF8' }}>
+              El navegador necesita tu permiso para leer los pagos en voz alta. Deja esta pestaña abierta y la pantalla encendida.
+            </Text>
+          </Card>
+        </Pressable>
+      )}
+      {Platform.OS === 'web' && audioOn && (
+        <Text style={[styles.muted, { marginTop: 8 }]}>🟢 Escuchando pagos. No cierres esta pestaña.</Text>
+      )}
       {listenerMissing && (
         <Pressable onPress={() => Listener.openPermissionSettings()}>
           <Card style={{ backgroundColor: '#FFF4E5', marginTop: 10 }}>

@@ -1,6 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
 import { formatSoles } from './parser';
 import type { Payment } from './types';
 
@@ -14,6 +15,13 @@ export async function exportExcel(payments: Payment[], label: string) {
     rows.push([fmt(p), p.wallet, p.payer ?? '', p.amount.toFixed(2), p.securityCode ?? '']);
   }
   const csv = '﻿' + rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  if (Platform.OS === 'web') {
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `pagos-${label}.csv` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return;
+  }
   const uri = `${FileSystem.cacheDirectory}pagos-${label}.csv`;
   await FileSystem.writeAsStringAsync(uri, csv, { encoding: FileSystem.EncodingType.UTF8 });
   await Sharing.shareAsync(uri, { mimeType: 'text/csv', dialogTitle: 'Exportar pagos', UTI: 'public.comma-separated-values-text' });
@@ -32,6 +40,8 @@ export async function exportPdf(payments: Payment[], label: string, businessName
     <p><b>${payments.length}</b> pagos · Total <b>${formatSoles(total)}</b></p>
     <table><tr><th>Fecha</th><th>Billetera</th><th>Cliente</th><th style="text-align:right">Monto</th></tr>${rows}</table>
   </body></html>`;
+  // En el navegador se abre el diálogo de impresión, donde se elige "Guardar como PDF".
+  if (Platform.OS === 'web') return Print.printAsync({ html });
   const { uri } = await Print.printToFileAsync({ html });
   await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
 }

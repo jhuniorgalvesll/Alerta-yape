@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AlertaPago · Escucha cada Yape y Plin de tu negocio</title>
+  <meta name="description" content="AlertaPago anuncia en voz alta cada Yape y Plin que recibe tu negocio, en los celulares de tus cajeros. Adiós a las capturas falsas." />
+  <meta name="theme-color" content="#6C2BD9" />
+  <meta property="og:title" content="AlertaPago · Escucha cada Yape y Plin" />
+  <meta property="og:description" content="Tu cajero escucha cada pago al instante, sin pedirte el celular." />
+  <meta property="og:image" content="icon-512.png" />
+  <link rel="icon" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root { --p:#6C2BD9; --p2:#4B1A9E; --g:#00B894; --bg:#F5F3FA; --t:#1E1B2E; --m:#6B6680; --b:#E2DEEE; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; color:var(--t); background:#fff; line-height:1.55; }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header.nav { position: sticky; top:0; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom:1px solid var(--b); z-index: 10; }
+    header.nav .wrap { display:flex; align-items:center; justify-content:space-between; height:64px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; text-decoration:none; }
+    .brand img { width:36px; height:36px; border-radius:10px; }
+    .nav a.link { text-decoration:none; color:var(--m); margin-left:20px; font-weight:600; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:14px 22px; border-radius:14px; font-weight:700; text-decoration:none; font-size:16px; border:2px solid transparent; }
+    .btn.primary { background:var(--p); color:#fff; }
+    .btn.primary:hover { background:var(--p2); }
+    .btn.white { background:#fff; color:var(--p); }
+    .btn.ghost { border-color: rgba(255,255,255,.7); color:#fff; }
+    .btn.outline { border-color: var(--p); color: var(--p); }
+    .hero { background: linear-gradient(160deg, var(--p) 0%, var(--p2) 100%); color:#fff; padding: 72px 0 84px; }
+    .hero .wrap { display:grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items:center; }
+    .hero h1 { font-size: clamp(34px, 5vw, 54px); line-height:1.08; margin:0 0 18px; letter-spacing:-.02em; }
+    .hero p.lead { font-size: 19px; color:#E9DDFF; margin:0 0 28px; max-width: 560px; }
+    .hero .ctas { display:flex; flex-wrap:wrap; gap:12px; }
+    .hero small { display:block; margin-top:14px; color:#D7C6FF; }
+    .phone { justify-self:center; width: 290px; background:#111; border-radius: 42px; padding: 12px; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+    .screen { background: var(--bg); border-radius: 32px; padding: 22px 16px; min-height: 520px; color: var(--t); }
+    .total { background: var(--p); color:#fff; border-radius: 18px; padding: 16px; }
+    .total .n { font-size: 30px; font-weight: 800; }
+    .pay { background:#fff; border-radius: 14px; padding: 12px; margin-top: 10px; display:flex; align-items:center; gap:10px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+    .pay .dot { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:800; }
+    .pay .amt { margin-left:auto; color:var(--g); font-weight:800; }
+    .pay.new { outline: 2px solid var(--g); animation: pop 2.4s ease-in-out infinite; }
+    @keyframes pop { 0%,100% { transform: scale(1); } 10% { transform: scale(1.03); } 20% { transform: scale(1); } }
+    .bubble { background:#fff; color:var(--t); border-radius: 14px; padding: 10px 12px; font-weight:700; margin-bottom: 14px; display:flex; gap:8px; align-items:center; }
+    section { padding: 72px 0; }
+    section.alt { background: var(--bg); }
+    h2 { font-size: clamp(28px, 4vw, 38px); margin: 0 0 10px; letter-spacing: -.01em; }
+    p.sub { color: var(--m); font-size: 18px; margin: 0 0 36px; max-width: 680px; }
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { background:#fff; border:1px solid var(--b); border-radius: 18px; padding: 22px; }
+    section.alt .card { border-color: transparent; box-shadow: 0 4px 16px rgba(30,27,46,.05); }
+    .card .ic { font-size: 30px; }
+    .card h3 { margin: 10px 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: var(--m); }
+    .steps { counter-reset: s; display:grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .step { position: relative; padding-top: 52px; }
+    .step::before { counter-increment: s; content: counter(s); position:absolute; top:0; left:0; width:40px; height:40px; border-radius: 12px; background: var(--p); color:#fff; display:grid; place-items:center; font-weight:800; }
+    .step h3 { margin: 0 0 6px; font-size: 18px; }
+    .step p { margin: 0; color: var(--m); }
+    .platforms { display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .platform { border-radius: 22px; padding: 28px; border:1px solid var(--b); background:#fff; }
+    .platform h3 { font-size: 22px; margin: 0 0 6px; }
+    .platform ol { padding-left: 20px; color: var(--m); }
+    .platform ol li { margin-bottom: 6px; }
+    .tag { display:inline-block; font-size: 13px; font-weight:700; padding: 4px 10px; border-radius: 20px; background: #EDE5FF; color: var(--p); margin-bottom: 10px; }
+    .tag.g { background:#DDF7F0; color:#00876C; }
+    .warn { background: #FFF4E5; border-radius: 18px; padding: 22px; }
+    details { background:#fff; border:1px solid var(--b); border-radius: 14px; padding: 16px 18px; margin-bottom: 10px; }
+    details summary { font-weight: 700; cursor: pointer; }
+    details p { color: var(--m); margin: 10px 0 0; }
+    .cta { background: linear-gradient(160deg, var(--p) 0%, var(--p2) 100%); color:#fff; text-align:center; border-radius: 28px; padding: 48px 24px; }
+    .cta p { color:#E9DDFF; font-size: 18px; }
+    footer { padding: 36px 0; color: var(--m); font-size: 14px; border-top:1px solid var(--b); }
+    footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    @media (max-width: 860px) {
+      .hero .wrap, .platforms { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .nav a.link { display:none; }
+    }
+    @media (max-width: 560px) {
+      .grid, .steps { grid-template-columns: 1fr; }
+      .hero { padding: 48px 0 60px; }
+      .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#"><img src="icon-512.png" alt="" />AlertaPago</a>
+      <nav>
+        <a class="link" href="#como-funciona">Cómo funciona</a>
+        <a class="link" href="#funciones">Funciones</a>
+        <a class="link" href="#descargar">Descargar</a>
+        <a class="link" href="app/">Abrir app</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Escucha cada Yape y Plin de tu negocio, al instante.</h1>
+        <p class="lead">
+          AlertaPago lee la notificación <b>real</b> que llega al celular del negocio y la anuncia en voz alta en el
+          celular de tus cajeros: <i>“Yape recibido, 50 soles”</i>. Sin capturas falsas, sin pedirte el celular.
+        </p>
+        <div class="ctas">
+          <a class="btn white" href="#descargar">📲 Descargar gratis</a>
+          <a class="btn ghost" href="app/">Abrir en el navegador</a>
+        </div>
+        <small>Funciona en Android y iPhone · Hecho en Perú para negocios peruanos</small>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="bubble">🔊 “Yape recibido, 25 soles, de Rosa”</div>
+          <div class="total"><div style="opacity:.8;font-size:13px">Recibido hoy</div><div class="n">S/ 1,284.50</div><div style="opacity:.8;font-size:13px">38 pagos</div></div>
+          <div class="pay new"><div class="dot" style="background:#742284">Y</div><div><b>Rosa D.</b><br><small style="color:#6B6680">Yape · ahora</small></div><div class="amt">S/ 25.00</div></div>
+          <div class="pay"><div class="dot" style="background:#00B4C5">P</div><div><b>Pedro C.</b><br><small style="color:#6B6680">Plin · 10:42</small></div><div class="amt">S/ 12.50</div></div>
+          <div class="pay"><div class="dot" style="background:#742284">Y</div><div><b>Luisa F.</b><br><small style="color:#6B6680">Yape · 10:37</small></div><div class="amt">S/ 8.00</div></div>
+          <div class="pay"><div class="dot" style="background:#742284">Y</div><div><b>Carlos R.</b><br><small style="color:#6B6680">Yape · 10:31</small></div><div class="amt">S/ 40.00</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>¿Te mostraron un Yape que nunca llegó?</h2>
+      <p class="sub">
+        Una captura se edita en un minuto y hay apps que imitan la pantalla y hasta el sonido de Yape.
+        AlertaPago no mira capturas: escucha el pago que de verdad llegó a tu billetera.
+      </p>
+      <div class="grid">
+        <div class="card"><div class="ic">🕵️</div><h3>Adiós capturas falsas</h3><p>Solo se anuncia la notificación que llegó al celular del negocio.</p></div>
+        <div class="card"><div class="ic">📵</div><h3>Sin prestar tu celular</h3><p>Tus cajeros confirman el pago desde su propio celular, sin pedirte el tuyo.</p></div>
+        <div class="card"><div class="ic">⚡</div><h3>Al instante</h3><p>En segundos el pago suena en todos los celulares de tu equipo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="como-funciona">
+    <div class="wrap">
+      <h2>Cómo funciona</h2>
+      <p class="sub">Listo en 5 minutos.</p>
+      <div class="steps">
+        <div class="step"><h3>Instala en tu Android</h3><p>En el celular donde llegan tus Yape y Plin (el del dueño).</p></div>
+        <div class="step"><h3>Da el permiso</h3><p>Permite leer notificaciones. Solo se leen las de billeteras digitales.</p></div>
+        <div class="step"><h3>Invita a tus cajeros</h3><p>Comparte tu código de 6 letras. Ellos usan Android o iPhone.</p></div>
+        <div class="step"><h3>¡Listo!</h3><p>Cada pago se anuncia solo, con monto y nombre del cliente.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="funciones">
+    <div class="wrap">
+      <h2>Todo lo que tu caja necesita</h2>
+      <p class="sub">Funciones pensadas para bodegas, restaurantes, farmacias y cualquier negocio que cobre con Yape o Plin.</p>
+      <div class="grid">
+        <div class="card"><div class="ic">🔊</div><h3>Anuncio por voz</h3><p>Monto, billetera y nombre del cliente, en voz alta.</p></div>
+        <div class="card"><div class="ic">💳</div><h3>Varias billeteras</h3><p>Yape, Plin (Interbank, BBVA, Scotiabank, Caja Arequipa) y Lemon.</p></div>
+        <div class="card"><div class="ic">🧾</div><h3>Pagos esperados</h3><p>El cajero anota lo que va a cobrar y la app lo marca ✓ cuando llega.</p></div>
+        <div class="card"><div class="ic">👥</div><h3>Varios cajeros</h3><p>Todo tu equipo escucha los pagos, cada uno en su celular.</p></div>
+        <div class="card"><div class="ic">📊</div><h3>Historial y estadísticas</h3><p>Total del día, número de pagos y filtros por fecha y billetera.</p></div>
+        <div class="card"><div class="ic">📄</div><h3>Excel y PDF</h3><p>Exporta tus reportes de pagos con un toque.</p></div>
+        <div class="card"><div class="ic">🔒</div><h3>Huella o Face ID</h3><p>Candado al abrir la app y montos ocultos con un toque.</p></div>
+        <div class="card"><div class="ic">🛡️</div><h3>Tú decides</h3><p>Elige si tus cajeros ven el total y cuántos días de historial.</p></div>
+        <div class="card"><div class="ic">🚨</div><h3>Alertas de seguridad</h3><p>Te avisamos si un cajero entra desde otro celular.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="descargar">
+    <div class="wrap">
+      <h2>Descarga AlertaPago</h2>
+      <p class="sub">Elige tu celular.</p>
+      <div class="platforms">
+        <div class="platform">
+          <span class="tag g">Dueño y cajeros</span>
+          <h3>🤖 Android</h3>
+          <p style="color:var(--m)">La app completa. Es la única que puede <b>detectar</b> los pagos, así que el celular del negocio debe ser Android.</p>
+          <a class="btn primary" href="https://github.com/jhuniorgalvesll/Alerta-yape/releases/latest/download/AlertaPago.apk">⬇️ Descargar APK</a>
+          <ol style="margin-top:18px">
+            <li>Abre el archivo descargado.</li>
+            <li>Si te lo pide, permite <b>“Instalar apps desconocidas”</b>.</li>
+            <li>Toca <b>Instalar</b> y abre AlertaPago.</li>
+          </ol>
+        </div>
+        <div class="platform">
+          <span class="tag">Cajeros y dueño</span>
+          <h3>🍎 iPhone</h3>
+          <p style="color:var(--m)">Usa AlertaPago desde Safari e instálala en tu pantalla de inicio. Escucharás cada pago igual que en Android.</p>
+          <a class="btn outline" href="app/">🌐 Abrir AlertaPago</a>
+          <ol style="margin-top:18px">
+            <li>Abre <b>Safari</b> y entra a AlertaPago.</li>
+            <li>Toca <b>Compartir</b> (el cuadrado con flecha ↑).</li>
+            <li>Elige <b>“Agregar a pantalla de inicio”</b>.</li>
+            <li>Abre la app, inicia sesión y toca <b>“Activar el sonido”</b>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="warn" style="margin-top:18px">
+        <b>¿Por qué el celular que detecta los pagos debe ser Android?</b>
+        <p style="margin:6px 0 0;color:var(--m)">
+          Apple no permite que una app lea las notificaciones de otras apps. Por eso, en iPhone, AlertaPago funciona
+          como celular de <b>cajero</b> (escucha los pagos), y para ver tu historial y reportes.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Preguntas frecuentes</h2>
+      <p class="sub"></p>
+      <details><summary>¿AlertaPago accede a mi cuenta o contraseñas?</summary><p>No. Solo lee el texto de las notificaciones de pago que tu celular ya muestra. Nunca entra a tu banco ni a tu billetera.</p></details>
+      <details><summary>¿Qué pasa si no escuché un aviso?</summary><p>Revisa el historial en la app. Ante cualquier duda, confirma el movimiento directamente en tu billetera.</p></details>
+      <details><summary>¿Funciona con la app cerrada?</summary><p>En el Android del negocio sí: detecta y anuncia los pagos en segundo plano. Desactiva el ahorro de batería para AlertaPago. En iPhone deja la app abierta con la pantalla encendida.</p></details>
+      <details><summary>¿Necesito internet?</summary><p>Sí, para que los pagos lleguen a tus cajeros. Si se corta, los pagos se guardan y se envían al volver la conexión.</p></details>
+      <details><summary>Mi banco no aparece, ¿qué hago?</summary><p>Cuando llegue un pago de ese banco, entra a Ajustes &gt; Apps detectadas y toca “Vigilar”.</p></details>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Que ningún pago falso pase por tu caja</h2>
+        <p>Empieza hoy, gratis.</p>
+        <a class="btn white" href="#descargar">📲 Descargar AlertaPago</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="y"></span> AlertaPago · Hecho en Perú</span>
+      <span><a href="https://github.com/jhuniorgalvesll/Alerta-yape">Código en GitHub</a></span>
+    </div>
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

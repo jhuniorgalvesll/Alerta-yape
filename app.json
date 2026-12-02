@@ -12,21 +12,58 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSFaceIDUsageDescription": "Usamos Face ID para proteger el acceso a tus pagos.",
-        "UIBackgroundModes": ["remote-notification", "audio"]
+        "UIBackgroundModes": [
+          "remote-notification",
+          "audio"
+        ]
       }
     },
     "android": {
       "package": "com.alertapago.app",
-      "permissions": ["USE_BIOMETRIC", "USE_FINGERPRINT", "POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED"]
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "POST_NOTIFICATIONS",
+        "RECEIVE_BOOT_COMPLETED"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#6C2BD9"
+      }
     },
     "plugins": [
       "expo-router",
-      ["expo-notifications", { "color": "#6C2BD9" }],
-      ["expo-local-authentication", { "faceIDPermission": "Usamos Face ID para proteger el acceso a tus pagos." }]
+      [
+        "expo-notifications",
+        {
+          "color": "#6C2BD9"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Usamos Face ID para proteger el acceso a tus pagos."
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": false },
+    "experiments": {
+      "typedRoutes": false,
+      "baseUrl": "/Alerta-yape/app"
+    },
     "extra": {
-      "eas": { "projectId": "REEMPLAZAR_CON_TU_EAS_PROJECT_ID" }
-    }
+      "eas": {
+        "projectId": "REEMPLAZAR_CON_TU_EAS_PROJECT_ID"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "AlertaPago",
+      "shortName": "AlertaPago",
+      "themeColor": "#6C2BD9",
+      "backgroundColor": "#F5F3FA"
+    },
+    "icon": "./assets/icon.png"
   }
 }

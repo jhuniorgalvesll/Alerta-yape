@@ -5,6 +5,13 @@ en los celulares de tus cajeros, para que ya no te engañen con capturas falsas.
 
 > Hecha con React Native (Expo) + Firebase. Todo el código y la interfaz están en español (Perú).
 
+- 🌐 **Sitio web:** https://jhuniorgalvesll.github.io/Alerta-yape/
+- 🍎 **App web (iPhone y Android, se instala en la pantalla de inicio):** https://jhuniorgalvesll.github.io/Alerta-yape/app/
+- 🤖 **APK Android:** https://github.com/jhuniorgalvesll/Alerta-yape/releases/latest/download/AlertaPago.apk
+
+Cada cambio en `main` vuelve a compilar el APK (`.github/workflows/android-apk.yml`) y a publicar el sitio y la
+app web en GitHub Pages (`.github/workflows/pages.yml`). La página de presentación está en `website/`.
+
 ## ¿Cómo funciona?
 
 ```

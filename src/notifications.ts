@@ -4,7 +4,7 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-Notifications.setNotificationHandler({
+if (Platform.OS !== 'web') Notifications.setNotificationHandler({
   handleNotification: async () => ({
     // Con la app abierta ya se anuncia en voz alta; no duplicar con un banner.
     shouldShowBanner: false,
@@ -16,7 +16,8 @@ Notifications.setNotificationHandler({
 
 /** Pide permiso y devuelve el token de Expo Push (null en emulador o sin projectId de EAS). */
 export async function registerForPush(): Promise<string | null> {
-  if (!Device.isDevice) return null;
+  // En la versión web no hay push: los pagos se anuncian mientras la pestaña está abierta.
+  if (Platform.OS === 'web' || !Device.isDevice) return null;
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('pagos', {
       name: 'Pagos recibidos',

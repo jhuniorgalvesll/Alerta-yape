@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { login } from '../../src/data';
 import { firebaseConfigured } from '../../src/firebase';
 import { authError } from '../../src/errors';
-import { Button, colors, Input, styles } from '../../src/ui';
+import { Button, Input, styles } from '../../src/ui';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -30,9 +30,7 @@ export default function Login() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: 60 }]} keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center', marginBottom: 30 }}>
-            <View style={{ width: 84, height: 84, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: 44 }}>🔔</Text>
-            </View>
+            <Image source={require('../../assets/icon.png')} style={{ width: 96, height: 96, borderRadius: 26 }} />
             <Text style={[styles.title, { marginTop: 16 }]}>AlertaPago</Text>
             <Text style={[styles.subtitle, { textAlign: 'center' }]}>
               Escucha cada Yape y Plin al instante.{'\n'}Sin capturas falsas, sin pedir el celular.

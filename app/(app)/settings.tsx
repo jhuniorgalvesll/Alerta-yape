@@ -1,6 +1,8 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useEffect, useState } from 'react';
-import { Alert, AppState, Pressable, ScrollView, Share, Switch, Text, View } from 'react-native';
+import { Alert, AppState, Platform, Pressable, ScrollView, Share, Switch, Text, View } from 'react-native';
+import * as Speech from 'expo-speech';
+import { showAlert } from '../../src/alert';
 import * as Listener from '../../modules/payment-listener';
 import { logout, markAlertRead, updateBusiness, watchAlerts, watchCashiers } from '../../src/data';
 import { useSession } from '../../src/session';
@@ -58,7 +60,7 @@ export default function Settings() {
   const toggleLock = async (on: boolean) => {
     if (on) {
       const ok = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
-      if (!ok) return Alert.alert('No disponible', 'Configura una huella, Face ID o PIN en tu celular primero.');
+      if (!ok) return showAlert('No disponible', 'Configura una huella, Face ID o PIN en tu celular primero.');
       const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'Confirma para activar el candado' });
       if (!r.success) return;
     }
@@ -92,7 +94,15 @@ export default function Settings() {
           <Button
             title="Compartir código"
             variant="secondary"
-            onPress={() => Share.share({ message: `Únete a ${business.name} en AlertaPago con el código ${business.joinCode}` })}
+            onPress={() => {
+              const message = `Únete a ${business.name} en AlertaPago con el código ${business.joinCode}`;
+              if (Platform.OS === 'web') {
+                navigator.clipboard?.writeText(message);
+                showAlert('Copiado', message);
+              } else {
+                Share.share({ message });
+              }
+            }}
           />
         </Card>
       )}
@@ -132,7 +142,7 @@ export default function Settings() {
                 disabled={!hasPermission}
                 onPress={() => {
                   if (!Listener.postTestNotification(1.5)) {
-                    Alert.alert('Activa las notificaciones', 'Permite que AlertaPago muestre notificaciones para hacer la prueba.');
+                    showAlert('Activa las notificaciones', 'Permite que AlertaPago muestre notificaciones para hacer la prueba.');
                   }
                 }}
                 style={{ marginTop: 12 }}
@@ -208,10 +218,17 @@ export default function Settings() {
           <Text style={[styles.text, { flex: 1 }]}>Ocultar montos</Text>
           <Switch value={prefs.hideBalance} onValueChange={(v) => setPrefs({ hideBalance: v })} trackColor={{ true: colors.primary }} />
         </Row>
-        <Row style={{ justifyContent: 'space-between', paddingVertical: 4 }}>
-          <Text style={[styles.text, { flex: 1 }]}>Candado con huella / Face ID / PIN</Text>
-          <Switch value={prefs.biometricLock} onValueChange={toggleLock} trackColor={{ true: colors.primary }} />
-        </Row>
+        {Platform.OS !== 'web' && (
+          <Row style={{ justifyContent: 'space-between', paddingVertical: 4 }}>
+            <Text style={[styles.text, { flex: 1 }]}>Candado con huella / Face ID / PIN</Text>
+            <Switch value={prefs.biometricLock} onValueChange={toggleLock} trackColor={{ true: colors.primary }} />
+          </Row>
+        )}
+        <Button
+          title="🔊 Probar voz"
+          variant="secondary"
+          onPress={() => Speech.speak('Yape recibido, 10 soles', { language: 'es-PE' })}
+        />
       </Card>
 
       <Text style={[styles.muted, { marginVertical: 12 }]}>

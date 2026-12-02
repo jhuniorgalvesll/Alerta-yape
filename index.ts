@@ -1,7 +1,9 @@
-// Punto de entrada: registra la tarea en segundo plano de Android antes de iniciar expo-router.
-import { AppRegistry } from 'react-native';
+// Punto de entrada: registra la tarea en segundo plano de Android y luego inicia expo-router.
+import { AppRegistry, Platform } from 'react-native';
 import { paymentHeadlessTask } from './src/headlessTask';
 
-AppRegistry.registerHeadlessTask('PaymentCaptured', () => paymentHeadlessTask);
+if (Platform.OS === 'android') {
+  AppRegistry.registerHeadlessTask('PaymentCaptured', () => paymentHeadlessTask);
+}
 
 import 'expo-router/entry';
