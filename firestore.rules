@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isMember(bid) { return signedIn() && me().businessId == bid; }
+    function isOwnerOf(bid) {
+      return signedIn() && get(/databases/$(database)/documents/businesses/$(bid)).data.ownerUid == request.auth.uid;
+    }
+    function unchanged(fields) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields); }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || isOwnerOf(resource.data.businessId));
+      // El dueño lista a sus cajeros.
+      allow list: if signedIn() && isOwnerOf(resource.data.businessId);
+      allow create: if signedIn() && uid == request.auth.uid && (
+        (request.resource.data.role == 'owner' && isOwnerOf(request.resource.data.businessId)) ||
+        (request.resource.data.role == 'cashier' &&
+          get(/databases/$(database)/documents/joinCodes/$(request.resource.data.joinCode)).data.businessId
+            == request.resource.data.businessId)
+      );
+      allow update: if signedIn() && uid == request.auth.uid && unchanged(['role', 'businessId', 'joinCode']);
+    }
+
+    match /joinCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && isOwnerOf(request.resource.data.businessId);
+    }
+
+    match /businesses/{bid} {
+      allow get: if isMember(bid) || isOwnerOf(bid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isOwnerOf(bid) && unchanged(['ownerUid', 'joinCode']);
+
+      // Solo el celular del dueño (el que lee las notificaciones) registra pagos.
+      match /payments/{pid} {
+        allow read: if isMember(bid);
+        allow create: if isOwnerOf(bid) && request.resource.data.amount is number && request.resource.data.amount > 0;
+        allow update: if isOwnerOf(bid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['expectedId']);
+      }
+
+      match /expected/{eid} {
+        allow read: if isMember(bid);
+        allow create: if isMember(bid) && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.status == 'pending' && request.resource.data.amount is number;
+        allow update: if isMember(bid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'matchedPaymentId']);
+      }
+
+      match /alerts/{aid} {
+        allow create: if isMember(bid) && request.resource.data.uid == request.auth.uid;
+        allow read, update: if isOwnerOf(bid);
+      }
+    }
+  }
+}

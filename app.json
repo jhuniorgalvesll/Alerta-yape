@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "AlertaPago",
+    "slug": "alerta-pagos",
+    "scheme": "alertapago",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.alertapago.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Usamos Face ID para proteger el acceso a tus pagos.",
+        "UIBackgroundModes": ["remote-notification", "audio"]
+      }
+    },
+    "android": {
+      "package": "com.alertapago.app",
+      "permissions": ["USE_BIOMETRIC", "USE_FINGERPRINT", "POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED"]
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-notifications", { "color": "#6C2BD9" }],
+      ["expo-local-authentication", { "faceIDPermission": "Usamos Face ID para proteger el acceso a tus pagos." }]
+    ],
+    "experiments": { "typedRoutes": false },
+    "extra": {
+      "eas": { "projectId": "REEMPLAZAR_CON_TU_EAS_PROJECT_ID" }
+    }
+  }
+}

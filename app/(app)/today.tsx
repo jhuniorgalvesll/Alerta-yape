@@ -1,0 +1,72 @@
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import * as Listener from '../../modules/payment-listener';
+import { router } from 'expo-router';
+import { PaymentItem } from '../../src/PaymentItem';
+import { formatSoles } from '../../src/parser';
+import { useSession } from '../../src/session';
+import { Card, colors, Row, styles } from '../../src/ui';
+import { useTodayPayments } from '../../src/useTodayPayments';
+
+export default function Today() {
+  const { business, profile, isOwner, prefs, setPrefs } = useSession();
+  const payments = useTodayPayments();
+  const total = (payments ?? []).reduce((s, p) => s + p.amount, 0);
+  const canSeeTotals = isOwner || business?.cashierCanSeeTotals !== false;
+  const hidden = prefs.hideBalance;
+  const listenerMissing = isOwner && Listener.isSupported && !Listener.hasPermission();
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text style={styles.muted}>{business?.name} · {profile?.role === 'owner' ? 'Dueño' : 'Cajero'}</Text>
+
+      {listenerMissing && (
+        <Pressable onPress={() => Listener.openPermissionSettings()}>
+          <Card style={{ backgroundColor: '#FFF4E5', marginTop: 10 }}>
+            <Text style={[styles.text, { fontWeight: '700' }]}>⚠️ Falta un permiso</Text>
+            <Text style={styles.muted}>Toca aquí y activa “AlertaPago” en Acceso a notificaciones para detectar tus pagos.</Text>
+          </Card>
+        </Pressable>
+      )}
+      {isOwner && !Listener.isSupported && (
+        <Card style={{ backgroundColor: '#EEF6FF', marginTop: 10 }}>
+          <Text style={styles.muted}>
+            Este celular no puede leer notificaciones de pago (iPhone o Expo Go). Instala la app compilada en el Android donde
+            llegan tus Yape/Plin; aquí verás y escucharás los pagos igual que un cajero.
+          </Text>
+        </Card>
+      )}
+
+      {canSeeTotals && (
+        <Card style={{ backgroundColor: colors.primary, marginTop: 10 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Text style={{ color: '#E9DDFF', fontSize: 14 }}>Recibido hoy</Text>
+            <Pressable onPress={() => setPrefs({ hideBalance: !hidden })} hitSlop={12}>
+              <Text style={{ color: '#fff', fontSize: 18 }}>{hidden ? '🙈' : '👁️'}</Text>
+            </Pressable>
+          </Row>
+          <Text style={{ color: '#fff', fontSize: 34, fontWeight: '800', marginTop: 6 }}>
+            {hidden ? 'S/ ••••' : formatSoles(total)}
+          </Text>
+          <Text style={{ color: '#E9DDFF', marginTop: 4 }}>{payments?.length ?? 0} pagos</Text>
+        </Card>
+      )}
+
+      <Card>
+        <Row style={{ justifyContent: 'space-between', marginBottom: 4 }}>
+          <Text style={styles.h2}>Últimos pagos</Text>
+          <Pressable onPress={() => router.push('/(app)/history')}><Text style={{ color: colors.primary }}>Ver todo</Text></Pressable>
+        </Row>
+        {payments === null && <Text style={styles.muted}>Cargando…</Text>}
+        {payments?.length === 0 && (
+          <View style={{ paddingVertical: 20, alignItems: 'center' }}>
+            <Text style={{ fontSize: 36 }}>👂</Text>
+            <Text style={[styles.muted, { textAlign: 'center', marginTop: 8 }]}>
+              Esperando pagos. Cuando llegue un Yape o Plin lo escucharás aquí.
+            </Text>
+          </View>
+        )}
+        {payments?.slice(0, 30).map((p) => <PaymentItem key={p.id} p={p} hidden={hidden && canSeeTotals} />)}
+      </Card>
+    </ScrollView>
+  );
+}
