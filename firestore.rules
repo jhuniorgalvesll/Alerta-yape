@@ -9,6 +9,15 @@ service cloud.firestore {
     }
     function unchanged(fields) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields); }
 
+    // Computadoras con MultiChat Pro: entran con una sesión anónima que apunta a su "llave" (devices/{secreto}).
+    // Si el dueño quita la computadora, la llave deja de existir y pierde el acceso al instante.
+    function deviceSession() { return get(/databases/$(database)/documents/deviceSessions/$(request.auth.uid)).data; }
+    function isDevice(bid) {
+      return signedIn() && exists(/databases/$(database)/documents/deviceSessions/$(request.auth.uid))
+        && deviceSession().businessId == bid
+        && exists(/databases/$(database)/documents/businesses/$(bid)/devices/$(deviceSession().secret));
+    }
+
     match /users/{uid} {
       allow get: if signedIn() && (uid == request.auth.uid || isOwnerOf(resource.data.businessId));
       // El dueño lista a sus cajeros.
@@ -27,15 +36,42 @@ service cloud.firestore {
       allow create: if signedIn() && isOwnerOf(request.resource.data.businessId);
     }
 
+    // Código temporal (15 min) que el dueño muestra en AlertaPago para conectar computadoras.
+    match /links/{code} {
+      allow get: if signedIn();
+      allow create: if isOwnerOf(request.resource.data.businessId) && request.resource.data.expiresAt is timestamp;
+      allow delete: if signedIn() && isOwnerOf(resource.data.businessId);
+    }
+
+    // Cada vez que MultiChat se abre crea una sesión anónima que apunta a su llave.
+    match /deviceSessions/{uid} {
+      allow get: if signedIn() && uid == request.auth.uid;
+      allow create: if signedIn() && uid == request.auth.uid
+        && exists(/databases/$(database)/documents/businesses/$(request.resource.data.businessId)/devices/$(request.resource.data.secret));
+    }
+
     match /businesses/{bid} {
-      allow get: if isMember(bid) || isOwnerOf(bid);
+      allow get: if isMember(bid) || isOwnerOf(bid) || isDevice(bid);
+
+      // Computadoras conectadas. El id del documento es la llave secreta (no se puede listar sin ser el dueño).
+      match /devices/{secret} {
+        allow list: if isOwnerOf(bid);
+        allow get: if isOwnerOf(bid);
+        allow create: if signedIn() && secret.size() >= 24
+          && get(/databases/$(database)/documents/links/$(request.resource.data.code)).data.businessId == bid
+          && get(/databases/$(database)/documents/links/$(request.resource.data.code)).data.expiresAt > request.time
+          && request.resource.data.keys().hasOnly(['code', 'name', 'pc', 'deviceId', 'createdAt']);
+        allow update: if isDevice(bid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt', 'name']);
+        allow delete: if isOwnerOf(bid);
+      }
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
       allow update: if isOwnerOf(bid) && unchanged(['ownerUid', 'joinCode']);
 
       // Solo el celular del dueño (el que lee las notificaciones) registra pagos.
+      // También las computadoras: leen los pagos y suben los que MultiChat detecta por Enlace Móvil (iPhone).
       match /payments/{pid} {
-        allow read: if isMember(bid);
-        allow create: if isOwnerOf(bid) && request.resource.data.amount is number && request.resource.data.amount > 0;
+        allow read: if isMember(bid) || isDevice(bid);
+        allow create: if (isOwnerOf(bid) || isDevice(bid)) && request.resource.data.amount is number && request.resource.data.amount > 0;
         allow update: if isOwnerOf(bid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['expectedId']);
       }
 

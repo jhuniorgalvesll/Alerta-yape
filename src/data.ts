@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
-  addDoc, arrayUnion, collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query,
+  addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query,
   runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
@@ -9,7 +9,7 @@ import { parsePaymentNotification } from './parser';
 import { DEFAULT_ENABLED } from './wallets';
 import { demo, isDemo, stopDemo } from './demo';
 import type { CapturedNotification } from '../modules/payment-listener';
-import type { Business, ExpectedPayment, Payment, Profile } from './types';
+import type { Business, ExpectedPayment, LinkedDevice, Payment, Profile } from './types';
 
 const BUSINESS_KEY = 'alertapago.businessId';
 
@@ -137,6 +137,35 @@ export function watchAlerts(businessId: string, cb: (a: { id: string; name: stri
 export async function markAlertRead(businessId: string, id: string) {
   if (isDemo()) return demo.markAlertRead(id);
   await updateDoc(doc(db, 'businesses', businessId, 'alerts', id), { read: true });
+}
+
+// ---------- Computadoras con MultiChat Pro ----------
+
+const LINK_MINUTES = 15;
+
+/**
+ * Crea un código de 8 caracteres que sirve 15 minutos para conectar computadoras con MultiChat Pro.
+ * En ese tiempo se pueden conectar varias PCs con el mismo código.
+ */
+export async function createLinkCode(businessId: string): Promise<{ code: string; expiresAt: Date }> {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const code = Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  const expiresAt = new Date(Date.now() + LINK_MINUTES * 60_000);
+  if (isDemo()) return { code: 'DEMO2024', expiresAt };
+  await setDoc(doc(db, 'links', code), { businessId, expiresAt: Timestamp.fromDate(expiresAt), createdAt: serverTimestamp() });
+  return { code, expiresAt };
+}
+
+export function watchDevices(businessId: string, cb: (d: LinkedDevice[]) => void) {
+  if (isDemo()) return demo.watchDevices(cb);
+  return onSnapshot(collection(db, 'businesses', businessId, 'devices'), (s) =>
+    cb(s.docs.map((d) => ({ id: d.id, ...d.data() }) as LinkedDevice)));
+}
+
+/** Desconecta una computadora: pierde el acceso a los pagos al instante. */
+export async function removeDevice(businessId: string, id: string) {
+  if (isDemo()) return demo.removeDevice(id);
+  await deleteDoc(doc(db, 'businesses', businessId, 'devices', id));
 }
 
 // ---------- Escrituras ----------

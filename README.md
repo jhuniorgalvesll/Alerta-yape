@@ -52,6 +52,7 @@ app web en GitHub Pages (`.github/workflows/pages.yml`). La página de presentac
 | Varios pagos agrupados en una notificación se separan uno por uno | servicio nativo |
 | Recupera pagos de los últimos 30 min si Android reinició el servicio, y se reconecta solo | servicio nativo |
 | **Probar alerta**: simula un Yape que recorre todo el camino (permiso → voz → Firebase → cajeros) | Ajustes |
+| **Computadoras con MultiChat Pro**: los pagos del celular llegan al instante a todas las PCs conectadas, y lo que MultiChat detecta por Enlace Móvil (iPhone) llega a los celulares | Ajustes > Computadoras |
 | Avisos para quitar la restricción de batería y "Permitir ajustes restringidos" (Android 13+) | *Hoy* / Ajustes |
 
 ## Puesta en marcha
@@ -62,7 +63,8 @@ app web en GitHub Pages (`.github/workflows/pages.yml`). La página de presentac
 - Android Studio (Android) y/o Xcode en Mac (iOS), o compila en la nube con EAS
 
 ### 2. Firebase
-1. Crea el proyecto, activa **Authentication > Correo/contraseña** y **Firestore**.
+1. Crea el proyecto, activa **Authentication > Correo/contraseña** y **Anónimo** (este último es para las
+   computadoras con MultiChat Pro) y **Firestore**.
 2. Registra una **app web** y copia sus datos a `.env`:
    ```bash
    cp .env.example .env

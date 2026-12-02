@@ -9,6 +9,7 @@ import { useSession } from '../../src/session';
 import type { Profile } from '../../src/types';
 import { Button, Card, colors, Row, styles } from '../../src/ui';
 import { WALLETS, walletLabel } from '../../src/wallets';
+import { ComputersCard } from '../../src/ComputersCard';
 import { APK_URL, checkForUpdate, CURRENT_BUILD } from '../../src/updates';
 import { Linking } from 'react-native';
 
@@ -108,6 +109,8 @@ export default function Settings() {
           />
         </Card>
       )}
+
+      {isOwner && <ComputersCard businessId={business.id} />}
 
       {isOwner && (
         <Card>

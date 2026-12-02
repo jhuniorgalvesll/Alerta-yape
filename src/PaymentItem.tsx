@@ -21,6 +21,7 @@ export function PaymentItem({ p, hidden }: { p: Payment; hidden?: boolean }) {
           {p.securityCode ? ` · cód. ${p.securityCode}` : ''}
           {p.expectedId ? ' · ✓ esperado' : ''}
           {p.test ? ' · PRUEBA' : ''}
+          {p.source === 'multichat' ? ` · 💻 ${p.pc ?? 'PC'}` : ''}
         </Text>
       </View>
       <Text style={{ fontSize: 17, fontWeight: '800', color: colors.accent }}>

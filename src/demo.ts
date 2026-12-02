@@ -7,7 +7,7 @@ import { Timestamp } from 'firebase/firestore';
 import type { CapturedNotification } from '../modules/payment-listener';
 import { parsePaymentNotification } from './parser';
 import { DEFAULT_ENABLED } from './wallets';
-import type { Business, ExpectedPayment, Payment, Profile } from './types';
+import type { Business, ExpectedPayment, LinkedDevice, Payment, Profile } from './types';
 
 type Alert = { id: string; name: string; createdAt: Timestamp };
 
@@ -23,6 +23,7 @@ let payments: Payment[] = [];
 let expected: ExpectedPayment[] = [];
 let cashiers: Profile[] = [];
 let alerts: Alert[] = [];
+let devices: LinkedDevice[] = [];
 let timer: ReturnType<typeof setInterval> | null = null;
 let seq = 0;
 
@@ -91,6 +92,7 @@ export function startDemo(role: 'owner' | 'cashier' = 'owner') {
     matchedPaymentId: null, createdAt: Timestamp.fromMillis(Date.now() - 60_000),
   }];
   alerts = [{ id: 'a1', name: 'Jorge (caja 2)', createdAt: Timestamp.now() }];
+  devices = [{ id: 'd1', name: 'MultiChat Pro', pc: 'CAJA-PRINCIPAL', createdAt: Timestamp.now(), lastSeenAt: Timestamp.now() }];
   active = true;
   timer = setInterval(() => addPayment(makePayment(0, undefined, Math.random() < 0.25 ? 25 : undefined)), 20_000);
   stateListeners.forEach((l) => l());
@@ -117,6 +119,11 @@ export const demo = {
   watchExpected: (cb: (p: ExpectedPayment[]) => void) => subscribe(() => cb(expected.map((e) => ({ ...e })))),
   watchCashiers: (cb: (p: Profile[]) => void) => subscribe(() => cb(cashiers)),
   watchAlerts: (cb: (a: Alert[]) => void) => subscribe(() => cb(alerts)),
+  watchDevices: (cb: (d: LinkedDevice[]) => void) => subscribe(() => cb(devices)),
+  removeDevice: (id: string) => {
+    devices = devices.filter((d) => d.id !== id);
+    emit();
+  },
   markAlertRead: (id: string) => {
     alerts = alerts.filter((a) => a.id !== id);
     emit();

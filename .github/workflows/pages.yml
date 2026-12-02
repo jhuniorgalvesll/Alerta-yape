@@ -58,6 +58,16 @@ jobs:
           cp -r dist _site/app
           # La app web compara esto con su propia versión para ofrecer "Recargar".
           echo '{"version":"${{ github.sha }}"}' > _site/app/version.json
+          # Datos públicos de conexión (los mismos que ya van dentro de la app web). MultiChat Pro los lee de aquí
+          # para recibir los pagos sin tener que volver a instalarse cuando se configura Firebase.
+          node -e '
+            const env = Object.fromEntries(require("fs").readFileSync(".env", "utf8").split("\n").filter(Boolean)
+              .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+            const k = (n) => env["EXPO_PUBLIC_FIREBASE_" + n] || "";
+            const cfg = { apiKey: k("API_KEY"), authDomain: k("AUTH_DOMAIN"), projectId: k("PROJECT_ID"),
+              storageBucket: k("STORAGE_BUCKET"), messagingSenderId: k("MESSAGING_SENDER_ID"), appId: k("APP_ID") };
+            require("fs").writeFileSync("_site/app/firebase-config.json", JSON.stringify(cfg.apiKey ? cfg : {}));
+          '
           # GitHub Pages no conoce las rutas de la app (p. ej. /app/today): las sirve con la app.
           cp dist/index.html _site/404.html
           touch _site/.nojekyll

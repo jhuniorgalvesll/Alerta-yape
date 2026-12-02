@@ -39,6 +39,18 @@ export type Payment = {
   expectedId?: string | null;
   /** Generado con "Probar alerta": no suma en totales ni reportes. */
   test?: boolean;
+  /** 'multichat' si lo detectó una PC con MultiChat Pro (Enlace Móvil / iPhone). */
+  source?: string;
+  pc?: string;
+};
+
+/** Computadora con MultiChat Pro conectada al negocio. */
+export type LinkedDevice = {
+  id: string;
+  name: string;
+  pc: string;
+  createdAt: Timestamp;
+  lastSeenAt?: Timestamp;
 };
 
 export type ExpectedPayment = {
