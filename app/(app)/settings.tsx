@@ -9,6 +9,8 @@ import { useSession } from '../../src/session';
 import type { Profile } from '../../src/types';
 import { Button, Card, colors, Row, styles } from '../../src/ui';
 import { WALLETS, walletLabel } from '../../src/wallets';
+import { APK_URL, checkForUpdate, CURRENT_BUILD } from '../../src/updates';
+import { Linking } from 'react-native';
 
 export default function Settings() {
   const { profile, business, isOwner, prefs, setPrefs } = useSession();
@@ -236,7 +238,25 @@ export default function Settings() {
         verifícalo siempre en tu billetera. Solo se leen notificaciones de las billeteras activas; la app nunca accede
         a tus cuentas ni contraseñas.
       </Text>
-      <Button title="Cerrar sesión" variant="danger" onPress={() => logout()} />
+      {Platform.OS === 'android' && (
+        <Card>
+          <Text style={styles.h2}>Versión</Text>
+          <Text style={styles.muted}>AlertaPago v{CURRENT_BUILD || 'desarrollo'}</Text>
+          <Button
+            title="Buscar actualizaciones"
+            variant="secondary"
+            onPress={async () => {
+              const u = await checkForUpdate();
+              if (!u) return showAlert('Estás al día', 'Tienes la última versión de AlertaPago.');
+              Alert.alert('Nueva versión disponible', `Versión ${u.build}${u.notes ? `\n\n${u.notes}` : ''}`, [
+                { text: 'Más tarde', style: 'cancel' },
+                { text: 'Descargar', onPress: () => Linking.openURL(APK_URL) },
+              ]);
+            }}
+          />
+        </Card>
+      )}
+      <Button title={profile.uid === 'demo' ? 'Salir de la demostración' : 'Cerrar sesión'} variant="danger" onPress={() => logout()} />
     </ScrollView>
   );
 }

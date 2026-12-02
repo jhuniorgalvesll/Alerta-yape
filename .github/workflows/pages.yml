@@ -43,6 +43,7 @@ jobs:
             echo "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=$FIREBASE_STORAGE_BUCKET"
             echo "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_MESSAGING_SENDER_ID"
             echo "EXPO_PUBLIC_FIREBASE_APP_ID=$FIREBASE_APP_ID"
+            echo "EXPO_PUBLIC_WEB_VERSION=${{ github.sha }}"
           } > .env
 
       - name: Compilar app web
@@ -55,6 +56,8 @@ jobs:
           mkdir -p _site
           cp -r website/. _site/
           cp -r dist _site/app
+          # La app web compara esto con su propia versión para ofrecer "Recargar".
+          echo '{"version":"${{ github.sha }}"}' > _site/app/version.json
           # GitHub Pages no conoce las rutas de la app (p. ej. /app/today): las sirve con la app.
           cp dist/index.html _site/404.html
           touch _site/.nojekyll

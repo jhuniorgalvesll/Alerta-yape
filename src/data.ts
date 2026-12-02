@@ -7,6 +7,7 @@ import {
 import { auth, db } from './firebase';
 import { parsePaymentNotification } from './parser';
 import { DEFAULT_ENABLED } from './wallets';
+import { demo, isDemo, stopDemo } from './demo';
 import type { CapturedNotification } from '../modules/payment-listener';
 import type { Business, ExpectedPayment, Payment, Profile } from './types';
 
@@ -69,12 +70,14 @@ export async function login(email: string, password: string) {
 }
 
 export async function logout() {
+  if (isDemo()) return stopDemo();
   await cacheBusinessId(null);
   await signOut(auth);
 }
 
 /** Registra el dispositivo; si un cajero entra desde otro celular se crea una alerta para el dueño. */
 export async function registerDevice(profile: Profile, deviceId: string, pushToken: string | null) {
+  if (isDemo()) return;
   const ref = doc(db, 'users', profile.uid);
   if (profile.role === 'cashier' && profile.deviceId && profile.deviceId !== deviceId) {
     await addDoc(collection(db, 'businesses', profile.businessId, 'alerts'), {
@@ -90,14 +93,17 @@ export async function registerDevice(profile: Profile, deviceId: string, pushTok
 // ---------- Lecturas en tiempo real ----------
 
 export function watchProfile(uid: string, cb: (p: Profile | null) => void) {
+  if (isDemo()) return demo.watchProfile(cb);
   return onSnapshot(doc(db, 'users', uid), (s) => cb(s.exists() ? ({ uid, ...s.data() } as Profile) : null));
 }
 
 export function watchBusiness(id: string, cb: (b: Business | null) => void) {
+  if (isDemo()) return demo.watchBusiness(cb);
   return onSnapshot(doc(db, 'businesses', id), (s) => cb(s.exists() ? ({ id, ...s.data() } as Business) : null));
 }
 
 export function watchPayments(businessId: string, from: Date, cb: (p: Payment[]) => void, to?: Date) {
+  if (isDemo()) return demo.watchPayments(from, cb, to);
   const clauses = [where('receivedAt', '>=', Timestamp.fromDate(from))];
   if (to) clauses.push(where('receivedAt', '<', Timestamp.fromDate(to)));
   const q = query(collection(db, 'businesses', businessId, 'payments'), ...clauses, orderBy('receivedAt', 'desc'), limit(500));
@@ -105,6 +111,7 @@ export function watchPayments(businessId: string, from: Date, cb: (p: Payment[])
 }
 
 export function watchExpected(businessId: string, cb: (p: ExpectedPayment[]) => void) {
+  if (isDemo()) return demo.watchExpected(cb);
   const since = new Date();
   since.setHours(0, 0, 0, 0);
   const q = query(
@@ -116,26 +123,31 @@ export function watchExpected(businessId: string, cb: (p: ExpectedPayment[]) => 
 }
 
 export function watchCashiers(businessId: string, cb: (p: Profile[]) => void) {
+  if (isDemo()) return demo.watchCashiers(cb);
   const q = query(collection(db, 'users'), where('businessId', '==', businessId), where('role', '==', 'cashier'));
   return onSnapshot(q, (s) => cb(s.docs.map((d) => ({ uid: d.id, ...d.data() }) as Profile)));
 }
 
 export function watchAlerts(businessId: string, cb: (a: { id: string; name: string; createdAt: Timestamp }[]) => void) {
+  if (isDemo()) return demo.watchAlerts(cb);
   const q = query(collection(db, 'businesses', businessId, 'alerts'), where('read', '==', false));
   return onSnapshot(q, (s) => cb(s.docs.map((d) => ({ id: d.id, ...(d.data() as any) }))));
 }
 
 export async function markAlertRead(businessId: string, id: string) {
+  if (isDemo()) return demo.markAlertRead(id);
   await updateDoc(doc(db, 'businesses', businessId, 'alerts', id), { read: true });
 }
 
 // ---------- Escrituras ----------
 
 export async function updateBusiness(id: string, data: Partial<Omit<Business, 'id'>>) {
+  if (isDemo()) return demo.updateBusiness(data);
   await updateDoc(doc(db, 'businesses', id), data);
 }
 
 export async function addExpected(businessId: string, amount: number, note: string, profile: Profile) {
+  if (isDemo()) return demo.addExpected(amount, note, profile);
   await addDoc(collection(db, 'businesses', businessId, 'expected'), {
     amount, note: note.trim(), createdBy: profile.uid, createdByName: profile.name,
     status: 'pending', matchedPaymentId: null, createdAt: serverTimestamp(),
@@ -143,6 +155,7 @@ export async function addExpected(businessId: string, amount: number, note: stri
 }
 
 export async function cancelExpected(businessId: string, id: string) {
+  if (isDemo()) return demo.cancelExpected(id);
   await updateDoc(doc(db, 'businesses', businessId, 'expected', id), { status: 'cancelled' });
 }
 
@@ -151,6 +164,7 @@ export async function cancelExpected(businessId: string, id: string) {
  * así que reintentar desde la cola nunca duplica pagos.
  */
 export async function savePayment(businessId: string, n: CapturedNotification): Promise<boolean> {
+  if (isDemo()) return demo.savePayment(n);
   const parsed = parsePaymentNotification(n.title, n.text);
   if (!parsed) return false;
   const id = n.id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 140);

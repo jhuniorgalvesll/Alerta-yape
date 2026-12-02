@@ -8,9 +8,10 @@ import { formatSoles } from '../../src/parser';
 import { useSession } from '../../src/session';
 import { Card, colors, Row, styles } from '../../src/ui';
 import { useTodayPayments } from '../../src/useTodayPayments';
+import { stopDemo } from '../../src/demo';
 
 export default function Today() {
-  const { business, profile, isOwner, prefs, setPrefs } = useSession();
+  const { business, profile, isOwner, prefs, setPrefs, demo } = useSession();
   const payments = useTodayPayments();
   const [audioOn, setAudioOn] = useState(isAudioUnlocked());
   useEffect(() => onAudioUnlockChange(() => setAudioOn(isAudioUnlocked())), []);
@@ -23,6 +24,15 @@ export default function Today() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      {demo && (
+        <Card style={{ backgroundColor: '#EEF6FF' }}>
+          <Text style={[styles.text, { fontWeight: '700' }]}>👀 Modo demostración</Text>
+          <Text style={styles.muted}>
+            Son datos de ejemplo: cada 20 segundos llega un pago simulado. Recorre las pestañas para ver todo lo que hace la app.
+          </Text>
+          <Pressable onPress={stopDemo}><Text style={{ color: colors.primary, fontWeight: '700', marginTop: 8 }}>Salir de la demostración</Text></Pressable>
+        </Card>
+      )}
       <Text style={styles.muted}>{business?.name} · {profile?.role === 'owner' ? 'Dueño' : 'Cajero'}</Text>
 
       {!audioOn && prefs.speakAloud && (

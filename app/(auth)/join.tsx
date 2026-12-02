@@ -3,7 +3,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { registerCashier } from '../../src/data';
 import { authError } from '../../src/errors';
-import { Button, Input, styles } from '../../src/ui';
+import { firebaseConfigured } from '../../src/firebase';
+import { startDemo } from '../../src/demo';
+import { Button, Card, Input, styles } from '../../src/ui';
 
 export default function Join() {
   const [code, setCode] = useState('');
@@ -36,8 +38,16 @@ export default function Join() {
           <Input label="Tu nombre" value={name} onChangeText={setName} />
           <Input label="Correo" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
           <Input label="Contraseña (mín. 6 caracteres)" value={password} onChangeText={setPassword} secureTextEntry />
+          {!firebaseConfigured && (
+            <Card style={{ backgroundColor: '#FFF4E5' }}>
+              <Text style={styles.muted}>
+                🔌 El registro se activará cuando la app esté conectada al servidor. Mientras tanto puedes ver la demostración.
+              </Text>
+              <Button title="👀 Ver demostración" onPress={() => startDemo('cashier')} />
+            </Card>
+          )}
           {!!error && <Text style={styles.error}>{error}</Text>}
-          <Button title="Unirme" onPress={submit} loading={loading} disabled={code.length !== 6 || !name.trim() || !email || password.length < 6} />
+          <Button title="Unirme" onPress={submit} loading={loading} disabled={!firebaseConfigured || code.length !== 6 || !name.trim() || !email || password.length < 6} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

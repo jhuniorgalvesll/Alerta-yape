@@ -3,6 +3,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { auth } from './firebase';
 import { cacheBusinessId, watchBusiness, watchProfile } from './data';
+import { isDemo, onDemoChange } from './demo';
 import type { Business, Profile } from './types';
 
 type Prefs = { hideBalance: boolean; biometricLock: boolean; speakAloud: boolean };
@@ -18,6 +19,8 @@ type Session = {
   setPrefs: (p: Partial<Prefs>) => void;
   isOwner: boolean;
   prefsLoaded: boolean;
+  /** Modo demostración (datos de ejemplo, sin Firebase). */
+  demo: boolean;
 };
 
 const Ctx = createContext<Session | null>(null);
@@ -29,32 +32,45 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [business, setBusiness] = useState<Business | null>(null);
   const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
   const [prefsLoaded, setPrefsLoaded] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [demo, setDemo] = useState(isDemo());
 
   useEffect(() => {
     AsyncStorage.getItem(PREFS_KEY)
       .then((s) => s && setPrefsState({ ...DEFAULT_PREFS, ...JSON.parse(s) }))
       .finally(() => setPrefsLoaded(true));
-    return onAuthStateChanged(auth, (u) => {
-      setUser(u);
+    const offDemo = onDemoChange(() => setDemo(isDemo()));
+    const offAuth = onAuthStateChanged(auth, (u) => {
+      setFirebaseUser(u);
       setAuthReady(true);
-      if (!u) {
-        setProfile(null);
-        setBusiness(null);
-      }
     });
+    return () => {
+      offDemo();
+      offAuth();
+    };
   }, []);
+
+  // En modo demostración se usa un usuario ficticio en lugar del de Firebase.
+  useEffect(() => {
+    const u = demo ? ({ uid: 'demo', email: 'demo@alertapago.pe' } as User) : firebaseUser;
+    setUser(u);
+    if (!u) {
+      setProfile(null);
+      setBusiness(null);
+    }
+  }, [demo, firebaseUser]);
 
   useEffect(() => {
     if (!user) return;
     setProfile(undefined);
     return watchProfile(user.uid, setProfile);
-  }, [user]);
+  }, [user, demo]);
 
   useEffect(() => {
     if (!profile?.businessId) return;
-    cacheBusinessId(profile.businessId);
+    if (!demo) cacheBusinessId(profile.businessId);
     return watchBusiness(profile.businessId, setBusiness);
-  }, [profile?.businessId]);
+  }, [profile?.businessId, demo]);
 
   const setPrefs = (p: Partial<Prefs>) =>
     setPrefsState((old) => {
@@ -67,7 +83,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const ready = authReady && prefsLoaded && (!user || (profile !== undefined && (!profile || business !== null)));
 
   return (
-    <Ctx.Provider value={{ ready, user, profile: profile ?? null, business, prefs, setPrefs, isOwner: profile?.role === 'owner', prefsLoaded }}>
+    <Ctx.Provider value={{ ready, user, profile: profile ?? null, business, prefs, setPrefs, isOwner: profile?.role === 'owner', prefsLoaded, demo }}>
       {children}
     </Ctx.Provider>
   );
